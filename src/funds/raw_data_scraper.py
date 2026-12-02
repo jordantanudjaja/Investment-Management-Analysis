@@ -1,6 +1,11 @@
+import logging
 import pandas as pd
 import yfinance as yf
 import streamlit as st
+
+# Configure the logger globally (Python handles the caching automatically)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def process_fund_ticker(fund_ticker_input):
@@ -9,7 +14,11 @@ def process_fund_ticker(fund_ticker_input):
 
     # Extract the native attributes relevant to fund profiling and deep-dive analysis
     info_dict = FUND_TICKER.info
-    raw_news = FUND_TICKER.news
+    try:
+        raw_news = FUND_TICKER.news
+    except Exception as e:
+        logger.info(f"Error fetching news for {fund_ticker_input}: {e}")
+        raw_news = []
     fund_data = FUND_TICKER.funds_data
     fund_overview = fund_data.fund_overview
     top_holdings = fund_data.top_holdings

@@ -1,8 +1,13 @@
+import logging
 from datetime import date
 import pandas as pd
 import yfinance as yf
 import streamlit as st
 from src.shared.finance_utils import format_large_money
+
+# Configure the logger globally (Python handles the caching automatically)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
 # Cached Function to process the stock ticker from the yfinance object, and returns serialized objects in the form of dataframes that can be cached using cache_data instead of cache_resource
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -12,7 +17,11 @@ def process_stock_ticker(stock_ticker_input):
 
     # Extract the native attributes (These are safe to pass to cached functions)
     info_dict = STOCK_TICKER.info
-    raw_news = STOCK_TICKER.news
+    try:
+        raw_news = STOCK_TICKER.news
+    except Exception as e:
+        logger.info(f"Error fetching news for {stock_ticker_input}: {e}")
+        raw_news = []
     INCOME_STMT = STOCK_TICKER.income_stmt
     BALANCE_SHEET = STOCK_TICKER.balance_sheet
     CASHFLOW_STMT = STOCK_TICKER.cash_flow

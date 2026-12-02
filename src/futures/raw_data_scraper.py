@@ -1,14 +1,23 @@
+import logging
 from datetime import datetime
 import pandas as pd
 import yfinance as yf
 import streamlit as st
+
+# Configure the logger globally (Python handles the caching automatically)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
 # Cached Function to call the FUTURES_TICKER from yfinance using the user futures ticker input and return the raw news and 3-year historical data 
 @st.cache_data(ttl=3600, show_spinner=False)
 def process_futures_ticker(futures_ticker_input):
     FUTURES_TICKER = yf.Ticker(futures_ticker_input + "=F") # Getting the yfinance Ticker object
     info_dict = FUTURES_TICKER.info
-    raw_news = FUTURES_TICKER.news
+    try:
+        raw_news = FUTURES_TICKER.news
+    except Exception as e:
+        logger.info(f"Error fetching news for {futures_ticker_input}: {e}")
+        raw_news = []
     historical_data = FUTURES_TICKER.history(period="3y")
 
     # Extract relevant native attributes
